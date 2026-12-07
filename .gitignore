@@ -1,0 +1,13 @@
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.venv/
+.env
+build/
+dist/
+
+# Local run files
+app.log
+app.err.log
+app.pid
+*.log

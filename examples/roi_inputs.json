@@ -1,0 +1,13 @@
+{
+  "name": "Claims triage at Northwind Mutual (fictional)",
+  "annual_cases": 120000,
+  "minutes_per_case": 18,
+  "loaded_hourly_cost": 48,
+  "automation_rate": 0.35,
+  "annual_run_cost": 150000,
+  "one_off_cost": 250000,
+  "years": 3,
+  "discount_rate": 0.10,
+  "year1_ramp": 0.5,
+  "currency": "EUR"
+}

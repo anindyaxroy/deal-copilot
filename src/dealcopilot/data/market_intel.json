@@ -1,0 +1,126 @@
+{
+  "as_of": "2026-12-06",
+  "note": "Every fact below was read from the cited page or a search snippet of it. Figures are the publisher's own claims. 'caveat' lists how far each should be trusted.",
+  "facts": [
+    {
+      "id": "M1", "theme": "why_projects_fail", "sectors": ["all"],
+      "claim": "About 5% of enterprise AI pilots reach rapid revenue acceleration; the rest stall with little measurable P&L impact. Vendor-bought tools and partnerships succeed about 67% of the time, internal builds about a third as often. The report puts the root cause in integration and a 'learning gap', not model quality.",
+      "source": "MIT NANDA, The GenAI Divide: State of AI in Business 2025 (via Fortune)",
+      "url": "https://fortune.com/2025/08/18/mit-report-95-percent-generative-ai-pilots-at-companies-failing-cfo/",
+      "date": "2025-08-18",
+      "caveat": "Based on 150 leader interviews, a 350-employee survey and 300 public deployments. The '95%' is the report's framing, not a measured failure rate."
+    },
+    {
+      "id": "M2", "theme": "why_projects_fail", "sectors": ["all"],
+      "claim": "Gartner predicts over 40% of agentic AI projects will be cancelled by end of 2027 because of escalating costs, unclear business value or inadequate risk controls. It estimates only about 130 of the thousands of agentic AI vendors are real ('agent washing').",
+      "source": "Gartner press release",
+      "url": "https://www.gartner.com/en/newsroom/press-releases/2025-06-25-gartner-predicts-over-40-percent-of-agentic-ai-projects-will-be-canceled-by-end-of-2027",
+      "date": "2025-06-25",
+      "caveat": "A forecast, not a measurement."
+    },
+    {
+      "id": "M3", "theme": "scaling_gap", "sectors": ["all"],
+      "claim": "37% of respondents report some EBIT impact from AI; only 6% are 'high performers' (5%+ of EBIT, significant impact). 44% are scaling AI across the enterprise, and 40% of organisations above $1bn revenue are scaling agents. About one in five say operating costs, including tokens, limit their AI use.",
+      "source": "McKinsey, The state of AI in 2026: On the road to ROI",
+      "url": "https://www.mckinsey.com/capabilities/quantumblack/our-insights/the-state-of-ai",
+      "date": "2026-08-25",
+      "caveat": "Self-reported survey: 1,719 participants in 97 countries, fielded 4 May to 8 June 2026."
+    },
+    {
+      "id": "M4", "theme": "sovereignty", "sectors": ["all"],
+      "claim": "62% of European organisations are seeking sovereign AI solutions given geopolitical uncertainty, and 60% plan to increase sovereign AI investment over two years (Germany 73%, Italy 71%, Switzerland 64%). Banking (76%) and public service (69%) lead. On average only 36% of AI initiatives need a sovereign approach, and only 16% of European companies treat AI sovereignty as a CEO or board concern.",
+      "source": "Accenture, Europe seeking greater AI sovereignty (survey of 1,928 organisations, 28 countries)",
+      "url": "https://newsroom.accenture.com/news/2025/europe-seeking-greater-ai-sovereignty-accenture-report-finds",
+      "date": "2025-11-03",
+      "caveat": "Survey fielded Jul to Aug 2025. Secondary outlets round the headline figure to 61%; the 16% figure comes from a trade-press quote of the report."
+    },
+    {
+      "id": "M5", "theme": "sovereignty", "sectors": ["all"],
+      "claim": "Gartner forecasts European sovereign infrastructure-as-a-service spending to rise 83% in 2026, from $6.9bn to $12.6bn.",
+      "source": "Gartner forecast, reported by The Next Web",
+      "url": "https://thenextweb.com/news/europe-sovereign-ai-data-centre-constraints-onnec",
+      "date": "2026-07-09",
+      "caveat": "Second-hand report of the forecast."
+    },
+    {
+      "id": "M6", "theme": "regulation", "sectors": ["all"],
+      "claim": "Under the EU Digital Omnibus on AI, high-risk obligations for stand-alone (Annex III) systems move from 2 Aug 2026 to 2 Dec 2027, and for AI embedded in regulated products (Annex I) to 2 Aug 2028. The watermarking duty in Article 50(2) moves to 2 Dec 2026. Transparency duties otherwise largely keep their schedule.",
+      "source": "Gibson Dunn client alert; Orrick; Simmons & Simmons; Loyens & Loeff",
+      "url": "https://www.gibsondunn.com/eu-ai-act-omnibus-agreement-postponed-high-risk-deadlines-and-other-key-changes/",
+      "date": "2026-05-27",
+      "caveat": "Political agreement reached May 2026. Law-firm notes later describe it as adopted; confirm the Official Journal text before quoting dates in a contract."
+    },
+    {
+      "id": "M7", "theme": "vendor_landscape", "sectors": ["all"],
+      "claim": "Mistral raised EUR 3bn in a Series D at a post-money valuation above EUR 21bn, led by Samsung. It says 125+ enterprises in 20 countries use its technology (including Airbus, ASML and HSBC), reports being on track for about $1bn ARR by end of 2026, and aims for 1 GW of European compute by 2030.",
+      "source": "Mistral AI announcement; TechCrunch; Reuters; Euronews",
+      "url": "https://mistral.ai/news/mistral-makes-sovereign-open-weight-ai-to-frontier/",
+      "date": "2026-09-08",
+      "caveat": "ARR is a company projection."
+    },
+    {
+      "id": "M8", "theme": "vendor_landscape", "sectors": ["all"],
+      "claim": "Cohere and Aleph Alpha signed a definitive combination agreement on 16 Sep 2026: combined company operates as Cohere with HQs in Berlin and Toronto, 1,000+ staff, roughly 90/10 ownership split, and Schwarz Group investing $600m in Cohere's next round. Cohere reported $240m ARR last year. Closing is subject to regulatory approval.",
+      "source": "Cohere press release; Reuters; The Next Web",
+      "url": "https://thenextweb.com/news/cohere-aleph-alpha-definitive-agreement-transatlantic-sovereign-ai",
+      "date": "2026-09-16",
+      "caveat": "Deal not yet closed at time of research."
+    },
+    {
+      "id": "M9", "theme": "vendor_landscape", "sectors": ["all"],
+      "claim": "AWS European Sovereign Cloud is generally available (first region in Brandenburg, Germany, EUR 7.8bn investment, operated by EU residents, Bedrock and SageMaker among initial services). Mistral AI is a launch partner, and open-weight models from Mistral and OpenAI are planned on Bedrock there.",
+      "source": "AWS News Blog; Amazon press release; heise",
+      "url": "https://press.aboutamazon.com/aws/2026/1/aws-launches-aws-european-sovereign-cloud-and-announces-expansion-across-europe",
+      "date": "2026-01",
+      "caveat": "Model availability in the sovereign region is announced for 'the coming months'; check the current service list."
+    },
+    {
+      "id": "M10", "theme": "vendor_landscape", "sectors": ["all"],
+      "claim": "Google offers Gemini across three sovereign options: Cloud Data Boundary on public cloud, partner-operated Google Cloud Dedicated (Gemini announced for Europe in Nov 2026), and Google Distributed Cloud in the customer's own data centre, including fully air-gapped (Gemini 3.5 Flash generally available there from Oct 2026). In France the S3NS offering is qualified to SecNumCloud 3.2.",
+      "source": "Google Cloud blog; Techzine; IT Brief UK",
+      "url": "https://cloud.google.com/blog/topics/hybrid-cloud/new-innovations-in-google-distributed-cloud",
+      "date": "2026-10-20",
+      "caveat": "Vendor announcements."
+    },
+    {
+      "id": "M11", "theme": "vendor_landscape", "sectors": ["all"],
+      "claim": "US frontier labs dwarf European model vendors on valuation: Reuters cites Anthropic at about $965bn and OpenAI at $852bn against Mistral's roughly $24bn.",
+      "source": "Reuters via The Star",
+      "url": "https://www.thestar.com.my/tech/tech-news/2026/09/08/french-ai-company-mistral-hits-24-billion-valuation-in-funding-round",
+      "date": "2026-09-08",
+      "caveat": "Valuations are reported estimates."
+    },
+    {
+      "id": "M12", "theme": "proof_point", "sectors": ["insurance"],
+      "claim": "Allianz's Project Nemo, its first agentic AI solution, automates simple food-spoilage claims (under AUD 500) in Australia. Allianz reports an 80% cut in processing and settlement time, seven task-specific agents and a go-live in under 100 days. Payout decisions are never automated; a claims professional keeps final responsibility.",
+      "source": "Allianz",
+      "url": "https://allianz.com/en/mediacenter/news/articles/251103-when-the-storm-clears-so-should-the-claim-queue.html",
+      "date": "2025-11-03",
+      "caveat": "Company-reported, narrow claim type. Do not extrapolate the 80% to complex claims."
+    },
+    {
+      "id": "M13", "theme": "industry_pain", "sectors": ["banking", "financial services"],
+      "claim": "70% of financial institutions lost clients in the past year because of slow onboarding, a record (67% in 2024, 48% in 2023). Abandonment averages about 10%, UK corporate banks average over six weeks to onboard, and only about a third of periodic KYC reviews are automated. AI use in financial-crime compliance rose from 42% to 82% in a year.",
+      "source": "Fenergo, Financial Crime Industry Trends 2025 (600 senior decision-makers)",
+      "url": "https://resources.fenergo.com/newsroom/global-financial-institutions-struggle-with-rising-client-losses-and-compliance-costs-as-ai-adoption-increases-fenergo",
+      "date": "2025-10-07",
+      "caveat": "Vendor-run survey; survey fielded Aug 2025."
+    },
+    {
+      "id": "M14", "theme": "industry_pain", "sectors": ["manufacturing"],
+      "claim": "About 84% of manufacturers report measurable value from AI in operations, yet only about one in five use cases has scaled consistently across sites. Top barriers: implementation cost (43%), lack of expertise (35%), resistance to change (35%), regulatory concerns (34%), data quality (30%).",
+      "source": "Deloitte, AI in Manufacturing Survey 2026 (140+ organisations)",
+      "url": "https://www.deloitte.com/de/de/Industries/industrial-construction/research/ai-in-manufacturing",
+      "date": "2026",
+      "caveat": "Small sample; the page shows no exact publication date."
+    },
+    {
+      "id": "M15", "theme": "why_projects_fail", "sectors": ["all"],
+      "claim": "Accenture found 56% of 800 large European companies had not yet scaled a major AI investment.",
+      "source": "Accenture newsroom",
+      "url": "https://newsroom.accenture.com/news/2025/accenture-report-european-firms-must-accelerate-ai-adoption-to-close-productivity-gap",
+      "date": "2025-06-26",
+      "caveat": "Vendor-run survey."
+    }
+  ]
+}

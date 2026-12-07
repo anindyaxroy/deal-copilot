@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "deal-copilot"
+version = "0.1.0"
+description = "Turn customer discovery notes into a MEDDPICC scorecard, a value case and a pilot plan, with Claude (Mistral optional) and a sourced research brief."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Anindya Roy" }]
+dependencies = ["anthropic>=0.40", "pydantic>=2.5"]
+
+[project.optional-dependencies]
+mistral = ["mistralai>=1.0"]
+web = ["fastapi>=0.110", "uvicorn>=0.29"]
+dev = ["pytest>=8", "httpx>=0.27", "fastapi>=0.110", "uvicorn>=0.29"]
+
+[project.scripts]
+dealcopilot = "dealcopilot.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.setuptools.package-data]
+dealcopilot = ["static/*", "data/*"]

@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deal Copilot</title>
+<style>
+:root {
+  --bg: #f6f4ef; --surface: #ffffff; --ink: #1b1f24; --muted: #5c6670; --line: #e3dfd6;
+  --accent: #1f5f5b; --accent-ink: #ffffff; --accent-soft: #e4efed;
+  --good: #1f6b43; --good-bg: #e3f1e8; --warn: #8a5a0a; --warn-bg: #fbefd5;
+  --bad: #9a3324; --bad-bg: #f8e4df; --radius: 12px;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 var(--font); }
+h1, h2, h3 { line-height: 1.2; margin: 0 0 .5rem; letter-spacing: -.01em; }
+h1 { font-size: 1.75rem; } h2 { font-size: 1.25rem; } h3 { font-size: 1.05rem; }
+p { margin: 0 0 .75rem; }
+button, input, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid #7fb5b0; outline-offset: 2px; }
+
+.top { display: flex; align-items: center; gap: 1.5rem; padding: .75rem 1.5rem; background: var(--surface);
+  border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: .6rem; font-weight: 700; font-size: 1.1rem; }
+.mark { width: 22px; height: 22px; border-radius: 6px; background: var(--accent); display: inline-block; position: relative; }
+.mark::after { content: ""; position: absolute; inset: 6px; border: 2px solid #fff; border-radius: 50%; }
+nav { display: flex; gap: .25rem; flex-wrap: wrap; max-width: 100%; }
+nav button { background: none; border: 0; padding: .5rem .9rem; border-radius: 8px; cursor: pointer; color: var(--muted); font-weight: 600; }
+nav button:hover { background: var(--bg); }
+nav button[aria-selected="true"] { background: var(--accent-soft); color: var(--accent); }
+.mode { margin-left: auto; font-size: .85rem; padding: .25rem .7rem; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.mode.live { background: var(--good-bg); color: var(--good); border-color: transparent; }
+.mode.demo { background: var(--warn-bg); color: var(--warn); border-color: transparent; }
+
+main { max-width: 1200px; margin: 0 auto; padding: 1.75rem 1.5rem 4rem; }
+.lead { color: var(--muted); max-width: 70ch; margin-bottom: 1.25rem; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.25rem; }
+.grid2 { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 1.25rem; align-items: start; }
+@media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } }
+
+.banner { background: var(--warn-bg); color: var(--warn); border-radius: 10px; padding: .6rem .9rem; margin-bottom: 1rem; font-size: .92rem; }
+.alert { background: var(--bad-bg); color: var(--bad); border-radius: 10px; padding: .6rem .9rem; margin-bottom: 1rem; font-size: .92rem; }
+
+label { display: block; font-weight: 600; font-size: .9rem; margin-bottom: .3rem; }
+textarea { width: 100%; min-height: 380px; resize: vertical; padding: .8rem; border: 1px solid var(--line); border-radius: 10px; background: #fcfbf8; font-size: .95rem; line-height: 1.5; }
+input[type=text], input[type=number] { width: 100%; padding: .5rem .6rem; border: 1px solid var(--line); border-radius: 8px; background: #fcfbf8; }
+.hint { color: var(--muted); font-size: .85rem; margin-top: .5rem; }
+.row { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: .9rem; }
+.btn { border: 1px solid var(--line); background: var(--surface); padding: .55rem 1rem; border-radius: 9px; cursor: pointer; font-weight: 600; }
+.btn:hover { background: var(--bg); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn.primary:hover { background: #184b48; }
+.btn[disabled] { opacity: .55; cursor: wait; }
+
+.subtabs { display: flex; gap: .25rem; border-bottom: 1px solid var(--line); margin: -.25rem 0 1rem; }
+.subtabs button { background: none; border: 0; padding: .55rem .9rem; cursor: pointer; font-weight: 600; color: var(--muted); border-bottom: 3px solid transparent; }
+.subtabs button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+.empty { color: var(--muted); padding: 2rem .5rem; text-align: center; }
+.empty strong { color: var(--ink); display: block; margin-bottom: .25rem; }
+
+.scorehead { display: flex; gap: 1.25rem; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; }
+.ring { position: relative; width: 120px; height: 120px; flex: none; }
+.ring svg { transform: rotate(-90deg); }
+.ring .num { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; font-weight: 700; font-size: 1.9rem; line-height: 1; }
+.ring .num small { display: block; font-size: .72rem; font-weight: 600; color: var(--muted); margin-top: .2rem; }
+.risk { display: inline-block; padding: .15rem .6rem; border-radius: 999px; font-weight: 700; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; }
+.risk.low { background: var(--good-bg); color: var(--good); } .risk.medium { background: var(--warn-bg); color: var(--warn); } .risk.high { background: var(--bad-bg); color: var(--bad); }
+.summary { flex: 1; min-width: 220px; }
+
+.els { display: grid; gap: .75rem; }
+.el { border: 1px solid var(--line); border-radius: 10px; padding: .85rem 1rem; }
+.elhead { display: flex; align-items: center; gap: .6rem; margin-bottom: .4rem; }
+.letter { width: 28px; height: 28px; border-radius: 8px; background: var(--accent-soft); color: var(--accent); display: grid; place-content: center; font-weight: 800; flex: none; }
+.elname { font-weight: 700; }
+.elname a { color: inherit; text-decoration: none; border-bottom: 1px dotted var(--muted); }
+.pill { margin-left: auto; font-size: .78rem; font-weight: 700; padding: .12rem .6rem; border-radius: 999px; }
+.pill.confirmed { background: var(--good-bg); color: var(--good); }
+.pill.partial { background: var(--warn-bg); color: var(--warn); }
+.pill.missing { background: var(--bad-bg); color: var(--bad); }
+blockquote { margin: .3rem 0; padding: .1rem .8rem; border-left: 3px solid var(--line); color: #38414a; font-size: .93rem; }
+.verified { font-size: .78rem; color: var(--muted); }
+.verified.bad { color: var(--bad); }
+.ask { font-size: .92rem; margin-top: .4rem; }
+.ask b { color: var(--accent); }
+.nextlist { margin: 1.25rem 0 0; padding-left: 1.25rem; }
+.nextlist li { margin-bottom: .4rem; }
+
+table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+th, td { text-align: left; padding: .5rem .6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.tablewrap { overflow-x: auto; }
+
+.phase { margin: .75rem 0; } .phase h3 { margin-bottom: .2rem; }
+ul.tight { margin: .2rem 0 0; padding-left: 1.2rem; }
+.gonogo { background: var(--accent-soft); border-radius: 10px; padding: .8rem 1rem; margin-top: 1rem; }
+
+.form { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .75rem; margin-bottom: .5rem; }
+.form .wide { grid-column: 1 / -1; }
+.bars { margin-top: 1.25rem; display: grid; gap: .5rem; }
+.bar { display: grid; grid-template-columns: 150px 1fr 90px; gap: .6rem; align-items: center; font-size: .88rem; }
+.bar .track { background: var(--bg); border-radius: 6px; height: 18px; overflow: hidden; }
+.bar .fill { background: var(--accent); height: 100%; border-radius: 6px; }
+.bar .v { text-align: right; font-variant-numeric: tabular-nums; }
+.bar.neg .fill { background: var(--bad); }
+
+.steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; counter-reset: s; margin: 1.25rem 0; }
+@media (max-width: 900px) { .steps { grid-template-columns: 1fr; } }
+.step { position: relative; }
+.step .n { width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-content: center; font-weight: 700; margin-bottom: .6rem; }
+.tag { display: inline-block; font-size: .72rem; font-weight: 700; padding: .1rem .5rem; border-radius: 999px; margin-bottom: .4rem; }
+.tag.model { background: var(--warn-bg); color: var(--warn); } .tag.code { background: var(--good-bg); color: var(--good); } .tag.you { background: var(--accent-soft); color: var(--accent); }
+.three { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin: 1rem 0 1.5rem; }
+.section { margin-top: 2rem; }
+.guide { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem; margin-top: 1rem; }
+.gcard { scroll-margin-top: 90px; }
+.gcard dl { margin: .6rem 0 0; font-size: .92rem; }
+.gcard dt { font-weight: 700; font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-top: .6rem; }
+.gcard dd { margin: .1rem 0 0; }
+.gcard.flash { outline: 3px solid #7fb5b0; }
+.stagebar { display: flex; gap: .4rem; flex-wrap: wrap; margin: 1.1rem 0 .4rem; }
+.stagechip { flex: 1 1 110px; border: 1px solid var(--line); border-radius: 10px; padding: .45rem .6rem; font-size: .85rem; background: #fcfbf8; }
+.stagechip b { display: block; font-size: .9rem; }
+.stagechip.passed { background: var(--good-bg); color: var(--good); border-color: transparent; }
+.stagechip.current { border: 2px solid var(--accent); background: var(--accent-soft); color: var(--accent); }
+.blockers { margin: .4rem 0 0; padding-left: 1.1rem; font-size: .92rem; }
+.basis { display: inline-block; font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: .1rem .5rem; border-radius: 999px; margin-right: .4rem; }
+.basis.sourced { background: var(--good-bg); color: var(--good); }
+.basis.hypothesis { background: var(--warn-bg); color: var(--warn); }
+.src { display: inline-block; font-size: .78rem; border: 1px solid var(--line); border-radius: 6px; padding: 0 .4rem; margin-left: .25rem; color: var(--accent); text-decoration: none; background: #fcfbf8; }
+a.src:hover { background: var(--accent-soft); }
+.item { border-top: 1px solid var(--line); padding: .8rem 0; }
+.item:first-child { border-top: 0; }
+.item .why { color: var(--muted); margin: .2rem 0 0; }
+.facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1rem; }
+.fact .meta { color: var(--muted); font-size: .85rem; margin-top: .5rem; }
+.fact .cav { font-size: .85rem; color: var(--warn); margin-top: .3rem; }
+.stages5 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; }
+.stages5 .card h3 { display: flex; gap: .5rem; align-items: center; }
+.stages5 .n { background: var(--accent); color: #fff; width: 1.6rem; height: 1.6rem; border-radius: 50%; display: inline-grid; place-items: center; font-size: .85rem; }
+.rform { display: grid; grid-template-columns: 2fr 2fr auto; gap: .75rem; align-items: end; }
+@media (max-width: 760px) { .rform { grid-template-columns: 1fr; } }
+.snap { font-size: 1.05rem; max-width: 75ch; }
+.step6 { display: flex; gap: .7rem; padding: .55rem 0; border-top: 1px solid var(--line); }
+.step6:first-child { border-top: 0; }
+.step6 .dot { flex: 0 0 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--good-bg); color: var(--good); display: grid; place-items: center; font-size: .8rem; font-weight: 700; }
+.step6 .dot.skipped { background: var(--bg); color: var(--muted); }
+.step6 .dot.warn { background: var(--warn-bg); color: var(--warn); }
+.step6 ul { margin: .3rem 0 0; padding-left: 1.1rem; color: var(--muted); font-size: .9rem; }
+.chk { display: flex; gap: .5rem; padding: .3rem 0; }
+.chk .m { font-weight: 700; } .chk .m.ok { color: var(--good); } .chk .m.no { color: var(--bad); }
+.stat { display: inline-block; margin-left: .6rem; font-size: .85rem; color: var(--muted); }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="mark" aria-hidden="true"></span>Deal Copilot</div>
+  <nav role="tablist" aria-label="Sections">
+    <button role="tab" data-view="workspace" aria-selected="true">Workspace</button>
+    <button role="tab" data-view="research" aria-selected="false">Research</button>
+    <button role="tab" data-view="market" aria-selected="false">Market intel</button>
+    <button role="tab" data-view="process" aria-selected="false">Deal process</button>
+    <button role="tab" data-view="how" aria-selected="false">How it works</button>
+    <button role="tab" data-view="guide" aria-selected="false">MEDDPICC guide</button>
+  </nav>
+  <div id="mode" class="mode">Checking…</div>
+</header>
+
+<main>
+  <!-- WORKSPACE -->
+  <section id="view-workspace" class="view">
+    <h1>Qualify a deal from your discovery notes</h1>
+    <p class="lead">Paste notes from a customer call. You get an evidence-checked MEDDPICC scorecard, the questions to ask next, a proof-of-value plan and a value case.</p>
+    <div id="banner"></div>
+    <div class="grid2">
+      <div class="card">
+        <label for="notes">Discovery notes</label>
+        <textarea id="notes" spellcheck="true" placeholder="Paste your call notes here. Quote the customer's own words where you can: the scorecard needs verbatim evidence."></textarea>
+        <div class="hint"><span id="count">0</span> / 20,000 characters. Notes are sent to the <span class="provider-name">AI</span> API for analysis.</div>
+        <div class="row">
+          <button class="btn primary" id="btn-score">Score the deal</button>
+          <button class="btn" id="btn-pilot">Draft pilot plan</button>
+          <button class="btn" id="btn-sample">Load sample call</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="subtabs" role="tablist" aria-label="Results">
+          <button role="tab" data-res="score" aria-selected="true">Scorecard</button>
+          <button role="tab" data-res="pilot" aria-selected="false">Pilot plan</button>
+          <button role="tab" data-res="roi" aria-selected="false">Value case</button>
+        </div>
+        <div id="alert"></div>
+        <div id="res-score"><div class="empty"><strong>No scorecard yet</strong>Add notes and choose “Score the deal”. Unsure what the letters mean? See the MEDDPICC guide.</div></div>
+        <div id="res-pilot" hidden><div class="empty"><strong>No pilot plan yet</strong>Choose “Draft pilot plan” to get KPIs, phases, risks and a go/no-go rule.</div></div>
+        <div id="res-roi" hidden>
+          <p class="hint" style="margin-top:0">No AI involved here. Change any input and check the arithmetic.</p>
+          <form id="roi-form" class="form" autocomplete="off">
+            <div class="wide"><label for="r-name">Use case</label><input type="text" id="r-name" value="Claims triage (fictional example)"></div>
+            <div><label for="r-cases">Cases per year</label><input type="number" id="r-cases" value="120000" min="1"></div>
+            <div><label for="r-min">Minutes per case</label><input type="number" id="r-min" value="18" min="0.1" step="0.1"></div>
+            <div><label for="r-cost">Loaded cost per hour</label><input type="number" id="r-cost" value="48" min="1"></div>
+            <div><label for="r-auto">Automated share, %</label><input type="number" id="r-auto" value="35" min="1" max="100"></div>
+            <div><label for="r-run">Run cost per year</label><input type="number" id="r-run" value="150000" min="0"></div>
+            <div><label for="r-one">One-off cost</label><input type="number" id="r-one" value="250000" min="0"></div>
+            <div><label for="r-years">Years</label><input type="number" id="r-years" value="3" min="1" max="10"></div>
+            <div><label for="r-disc">Discount rate, %</label><input type="number" id="r-disc" value="10" min="0" max="99"></div>
+            <div><label for="r-ramp">Benefit in year 1, %</label><input type="number" id="r-ramp" value="50" min="1" max="100"></div>
+          </form>
+          <button class="btn primary" id="btn-roi">Calculate</button>
+          <div id="roi-out"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESEARCH -->
+  <section id="view-research" class="view" hidden>
+    <h1>Customer research brief</h1>
+    <p class="lead">Name a company and its industry. The app researches the customer, then lists where the problem hurts, the questions to ask, the concerns you will meet, the alternatives they are weighing and a plain answer for each. Every claim shows its sources. A claim with no source is labelled a hypothesis.</p>
+    <div id="rbanner"></div>
+    <div class="card">
+      <div class="rform">
+        <div><label for="rs-company">Company</label><input type="text" id="rs-company" value="Northwind Mutual" maxlength="120"></div>
+        <div><label for="rs-industry">Industry</label><input type="text" id="rs-industry" value="insurance" maxlength="120"></div>
+        <button class="btn primary" id="btn-research">Build brief</button>
+      </div>
+      <div class="hint"><label style="display:inline;font-weight:400"><input type="checkbox" id="rs-usenotes" checked> Include my discovery notes from the Workspace</label></div>
+    </div>
+    <div id="ralert"></div>
+    <div id="research-out" style="margin-top:1.25rem"></div>
+  </section>
+
+  <!-- MARKET -->
+  <section id="view-market" class="view" hidden>
+    <h1>Market intelligence</h1>
+    <p class="lead">Sourced facts the research brief can cite. Each one links to the page it came from, with the date and a note on how far to trust it. Check the caveat before you quote a number to a customer.</p>
+    <div class="card" style="margin-bottom:1rem"><label for="mk-filter">Show facts for</label>
+      <select id="mk-filter"><option value="">All industries</option><option>insurance</option><option>banking</option><option>manufacturing</option></select>
+      <span class="stat" id="mk-asof"></span></div>
+    <div class="facts" id="mk-list"></div>
+  </section>
+
+  <!-- PROCESS -->
+  <section id="view-process" class="view" hidden>
+    <h1>The deal process</h1>
+    <p class="lead">Five stages. A stage is done when its gate is met, and the gate reads your MEDDPICC scorecard. That stops a deal moving forward on optimism. Score a deal in the Workspace to see which stage it is in and what blocks the next one.</p>
+    <div class="stages5" id="pr-list"></div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section id="view-how" class="view" hidden>
+    <h1>How Deal Copilot works</h1>
+    <p class="lead">The model reads and extracts. Fixed code checks the evidence and does the scoring and the maths. That split keeps results repeatable and easy to challenge.</p>
+    <div class="steps">
+      <div class="card step"><div class="n">1</div><span class="tag you">You</span><h3>Capture</h3>
+        <p>Paste discovery call notes, as plain text or Markdown. Quoting the customer's own words gives the checker something to match.</p></div>
+      <div class="card step"><div class="n">2</div><span class="tag model"><span class="provider-name">AI</span> model</span><h3>Extract</h3>
+        <p>The model reads the notes against the eight MEDDPICC definitions and returns JSON: a status, a verbatim quote and a next question for each element.</p></div>
+      <div class="card step"><div class="n">3</div><span class="tag code">Code</span><h3>Verify and score</h3>
+        <p>Every quote is searched for in your notes. A “confirmed” element without a matching quote drops to “partial”. The score and risk band come from fixed rules.</p></div>
+      <div class="card step"><div class="n">4</div><span class="tag you">You</span><h3>Act</h3>
+        <p>Use the scorecard, the questions and the next actions to plan the next call. Draft a proof-of-value plan when you are ready to propose a pilot.</p></div>
+    </div>
+
+    <div class="card">
+      <span class="tag code">Code only</span>
+      <h3>The value case runs on its own path</h3>
+      <p style="margin:0">Business inputs go through plain arithmetic: hours saved, loaded cost, run cost, one-off cost, a year-1 ramp and discounting. Conservative, base and upside cases change only the automated share. No model is involved, so a finance team can check every number.</p>
+    </div>
+
+    <div class="card" style="margin-top:1rem">
+      <span class="tag model"><span class="provider-name">AI</span> model</span> <span class="tag code">Code</span>
+      <h3>The research brief: search, write, check</h3>
+      <p style="margin:0">Claude searches the web for the company, then writes the brief from what it found plus the bundled market pack. Each claim must cite a source id. Code removes any id that does not exist and labels a claim with no valid source as a hypothesis. The brief shows what share of its claims is sourced.</p>
+    </div>
+
+    <div class="section">
+      <h2>Design principles</h2>
+      <div class="three">
+        <div class="card"><h3>The model extracts, code decides</h3><p style="margin:0">The same evidence always produces the same score. The model never sets a number.</p></div>
+        <div class="card"><h3>No quote, no credit</h3><p style="margin:0">If the model cannot point to words in your notes, the element cannot be “confirmed”. The scorecard marks any quote it could not find.</p></div>
+        <div class="card"><h3>Gaps become questions</h3><p style="margin:0">Each element that is not confirmed comes with the next question to ask the customer.</p></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>How the score is calculated</h2>
+      <div class="card tablewrap">
+        <table>
+          <thead><tr><th>Element status</th><th>Meaning</th><th class="num">Points</th></tr></thead>
+          <tbody>
+            <tr><td>Confirmed</td><td>Specific evidence, with a quote that appears in the notes</td><td class="num">1</td></tr>
+            <tr><td>Partial</td><td>Vague, one-sided, or a quote that could not be matched</td><td class="num">0.5</td></tr>
+            <tr><td>Missing</td><td>Nothing in the notes</td><td class="num">0</td></tr>
+          </tbody>
+        </table>
+        <p class="hint">Score = points ÷ 8 × 100. Risk is <b>low</b> at 75 or above, <b>medium</b> from 45 to 74, and <b>high</b> below 45.</p>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>Where your data goes</h2>
+      <div class="card"><p style="margin:0">Notes and company names are sent to the Anthropic API (Claude), or to Mistral if you select it. Research also uses Claude's web search, which sends search queries built from the company name and industry. The API key stays on the server and never reaches your browser. In demo mode nothing leaves the app, and only the built-in sample call and sample company can be analysed.</p></div>
+    </div>
+  </section>
+
+  <!-- GUIDE -->
+  <section id="view-guide" class="view" hidden>
+    <h1>The MEDDPICC framework</h1>
+    <p class="lead">MEDDPICC is a checklist for judging whether a deal is real. Each letter names something you should be able to show evidence for from your conversations with the customer. It grew out of MEDDIC, which began at the software company PTC in the 1990s. Paper process and Competition were added later.</p>
+    <div class="card">
+      <h3>How to use it</h3>
+      <ul class="tight">
+        <li><b>Write down evidence, not impressions.</b> A customer's own words beat your summary of them.</li>
+        <li><b>Treat gaps as questions.</b> A missing element is the next thing to ask, not a reason to guess.</li>
+        <li><b>Score again after every call.</b> The point is to see whether the deal is getting stronger.</li>
+      </ul>
+    </div>
+    <div class="guide" id="guide-list"></div>
+  </section>
+</main>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+function h(tag, props, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v == null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const kid of kids.flat()) {
+    if (kid == null || kid === false) continue;
+    el.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+  }
+  return el;
+}
+const setKids = (el, ...kids) => el.replaceChildren(...kids.flat(Infinity).filter(k => k != null && k !== false));
+const fmt = n => new Intl.NumberFormat('en-GB', { maximumFractionDigits: 0 }).format(n);
+const slug = s => s.toLowerCase().replace(/[^a-z]+/g, '-');
+
+async function api(path, body) {
+  const res = await fetch(path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : undefined);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    if (typeof data.detail === 'string') throw new Error(data.detail);
+    if (Array.isArray(data.detail)) throw new Error('Please check the inputs: ' + data.detail.map(d => `${d.loc.at(-1)} ${d.msg}`).join('; '));
+    throw new Error('Request failed (' + res.status + ')');
+  }
+  return data;
+}
+
+/* ---------- navigation ---------- */
+function showView(name, anchor) {
+  $$('.view').forEach(v => v.hidden = v.id !== 'view-' + name);
+  $$('nav button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.view === name)));
+  history.replaceState(null, '', '#' + name);
+  if (anchor) {
+    const target = document.getElementById(anchor);
+    if (target) { target.scrollIntoView({ block: 'center' }); target.classList.add('flash'); setTimeout(() => target.classList.remove('flash'), 1600); }
+  } else window.scrollTo(0, 0);
+}
+$$('nav button').forEach(b => b.addEventListener('click', () => showView(b.dataset.view)));
+
+function showResult(name) {
+  $$('.subtabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.res === name)));
+  ['score', 'pilot', 'roi'].forEach(n => $('#res-' + n).hidden = n !== name);
+}
+$$('.subtabs button').forEach(b => b.addEventListener('click', () => showResult(b.dataset.res)));
+
+function providerName(st) { return st.provider === 'claude' ? 'Claude' : st.provider === 'mistral' ? 'Mistral' : 'AI'; }
+
+/* ---------- workspace ---------- */
+const notes = $('#notes');
+const updateCount = () => { $('#count').textContent = fmt(notes.value.length); };
+notes.addEventListener('input', updateCount);
+
+function setAlert(msg) { const a = $('#alert'); a.replaceChildren(); if (msg) a.append(h('div', { class: 'alert', role: 'alert' }, msg)); }
+
+async function run(btn, label, fn) {
+  const original = btn.textContent;
+  $$('.row .btn').forEach(b => b.disabled = true);
+  btn.textContent = label;
+  setAlert('');
+  try { await fn(); } catch (e) { setAlert(e.message); }
+  finally { $$('.row .btn').forEach(b => b.disabled = false); btn.textContent = original; }
+}
+const notesBody = () => ({ notes: notes.value });
+
+$('#btn-sample').addEventListener('click', async () => {
+  try { notes.value = (await api('/api/sample')).notes; updateCount(); } catch (e) { setAlert(e.message); }
+});
+$('#btn-score').addEventListener('click', e => run(e.currentTarget, 'Analysing…', async () => {
+  renderScore(await api('/api/qualify', notesBody())); showResult('score');
+}));
+$('#btn-pilot').addEventListener('click', e => run(e.currentTarget, 'Drafting…', async () => {
+  renderPilot(await api('/api/pilot', notesBody())); showResult('pilot');
+}));
+
+function ring(score, risk) {
+  const r = 52, c = 2 * Math.PI * r, off = c * (1 - score / 100);
+  const color = { low: '#1f6b43', medium: '#b7791f', high: '#9a3324' }[risk];
+  const wrap = h('div', { class: 'ring', role: 'img', 'aria-label': `Score ${score} out of 100, ${risk} risk` });
+  wrap.innerHTML = `<svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="${r}" fill="none" stroke="#e3dfd6" stroke-width="10"/><circle cx="60" cy="60" r="${r}" fill="none" stroke="${color}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"/></svg>`;
+  wrap.append(h('div', { class: 'num' }, h('span', null, String(score)), h('small', null, 'out of 100')));
+  return wrap;
+}
+
+let GUIDE = [];
+function renderGates(g) {
+  const cur = g.stages.find(s => s.id === g.current);
+  return [
+    h('div', { class: 'stagebar', role: 'list', 'aria-label': 'Deal stage' }, g.stages.map((s, i) =>
+      h('div', { role: 'listitem', class: 'stagechip ' + (s.id === g.current ? 'current' : s.passed ? 'passed' : '') },
+        h('b', null, `${i + 1}. ${s.name}`), s.passed ? 'Gate met' : s.id === g.current ? 'You are here' : 'Not yet'))),
+    cur && cur.blockers.length
+      ? h('div', null, h('b', null, `To pass the ${cur.name} gate:`), h('ul', { class: 'blockers' }, cur.blockers.map(b =>
+          h('li', null, `${b.element}: needs ${b.need}, now ${b.have}.`, b.question ? ` Ask: ${b.question}` : ''))))
+      : h('div', null, h('b', null, 'All gates met.'))
+  ];
+}
+function renderScore(d) {
+  const els = d.elements.map(e => {
+    const g = GUIDE.find(x => x.name === e.name) || {};
+    return h('div', { class: 'el' },
+      h('div', { class: 'elhead' },
+        h('span', { class: 'letter', 'aria-hidden': 'true' }, g.letter || e.name[0]),
+        h('span', { class: 'elname' }, h('a', { href: '#guide', title: 'What does this mean?', onclick: ev => { ev.preventDefault(); showView('guide', 'g-' + slug(e.name)); } }, e.name)),
+        h('span', { class: 'pill ' + e.status }, e.status)),
+      e.evidence
+        ? [h('blockquote', null, e.evidence), h('div', { class: 'verified' + (e.evidence_verified ? '' : ' bad') }, e.evidence_verified ? '✓ Quote found in your notes' : '⚠ Quote not found in your notes')]
+        : h('div', { class: 'verified' }, 'Nothing about this in the notes.'),
+      e.status !== 'confirmed' && e.gap_question ? h('div', { class: 'ask' }, h('b', null, 'Ask next: '), e.gap_question) : null);
+  });
+  setKids($('#res-score'), 
+    h('div', { class: 'scorehead' }, ring(d.score, d.risk),
+      h('div', { class: 'summary' }, h('span', { class: 'risk ' + d.risk }, d.risk + ' risk'), h('p', { style: 'margin:.5rem 0 0' }, d.summary))),
+    d.gates ? renderGates(d.gates) : null,
+    h('div', { class: 'els' }, els),
+    d.next_actions.length ? [h('h3', { style: 'margin-top:1.25rem' }, 'Next actions'), h('ol', { class: 'nextlist' }, d.next_actions.map(a => h('li', null, a)))] : null);
+}
+
+function renderPilot(p) {
+  const weeks = p.phases.reduce((s, x) => s + x.weeks, 0);
+  setKids($('#res-pilot'), 
+    h('h3', null, `Proof of value, ${weeks} weeks`), h('p', null, p.objective),
+    h('h3', null, 'Success KPIs'),
+    h('div', { class: 'tablewrap' }, h('table', null,
+      h('thead', null, h('tr', null, ['KPI', 'Baseline', 'Target', 'Measured by'].map(t => h('th', null, t)))),
+      h('tbody', null, p.kpis.map(k => h('tr', null, [k.name, k.baseline, k.target, k.measurement].map(t => h('td', null, t))))))),
+    h('h3', { style: 'margin-top:1.25rem' }, 'Phases'),
+    p.phases.map(ph => h('div', { class: 'phase' }, h('h3', null, `${ph.name} (${ph.weeks} weeks)`), h('ul', { class: 'tight' }, ph.activities.map(a => h('li', null, a))))),
+    p.risks.length ? [h('h3', null, 'Risks'), h('ul', { class: 'tight' }, p.risks.map(r => h('li', null, h('b', null, r.risk + ' '), 'Mitigation: ' + r.mitigation)))] : null,
+    h('div', { class: 'gonogo' }, h('b', null, 'Go / no-go: '), p.go_no_go));
+}
+
+$('#btn-roi').addEventListener('click', async e => {
+  const n = id => Number($('#' + id).value);
+  const body = { name: $('#r-name').value || 'Use case', annual_cases: n('r-cases'), minutes_per_case: n('r-min'), loaded_hourly_cost: n('r-cost'),
+    automation_rate: n('r-auto') / 100, annual_run_cost: n('r-run'), one_off_cost: n('r-one'), years: n('r-years'), discount_rate: n('r-disc') / 100, year1_ramp: n('r-ramp') / 100 };
+  setAlert('');
+  try { renderRoi(await api('/api/roi', body)); } catch (err) { setAlert(err.message); }
+});
+
+function renderRoi(d) {
+  const cur = d.inputs.currency, max = Math.max(...d.scenarios.map(s => Math.abs(s.npv)), 1);
+  setKids($('#roi-out'), 
+    h('div', { class: 'tablewrap', style: 'margin-top:1rem' }, h('table', null,
+      h('thead', null, h('tr', null, [['Scenario'], [`Hours saved / yr`, 1], [`Full annual benefit (${cur})`, 1], [`NPV (${cur})`, 1], ['ROI', 1], ['Payback (months)', 1]].map(([t, num]) => h('th', { class: num ? 'num' : '' }, t)))),
+      h('tbody', null, d.scenarios.map(s => h('tr', null,
+        h('td', null, s.scenario), h('td', { class: 'num' }, fmt(s.hours_saved_per_year)), h('td', { class: 'num' }, fmt(s.full_annual_benefit)),
+        h('td', { class: 'num' }, fmt(s.npv)), h('td', { class: 'num' }, s.roi_pct == null ? 'n/a' : fmt(s.roi_pct) + '%'),
+        h('td', { class: 'num' }, s.payback_months == null ? 'beyond horizon' : s.payback_months.toFixed(1))))))),
+    h('div', { class: 'bars', role: 'img', 'aria-label': 'Net present value by scenario' },
+      d.scenarios.map(s => h('div', { class: 'bar' + (s.npv < 0 ? ' neg' : '') },
+        h('span', null, s.scenario.split(' (')[0]), h('div', { class: 'track' }, h('div', { class: 'fill', style: `width:${Math.max(2, Math.abs(s.npv) / max * 100)}%` })), h('span', { class: 'v' }, fmt(s.npv))))),
+    h('p', { class: 'hint' }, `One-off cost ${fmt(d.inputs.one_off_cost)} ${cur}, run cost ${fmt(d.inputs.annual_run_cost)} ${cur} a year. Conservative and upside change only the automated share (60% and 120% of base).`));
+}
+
+/* ---------- guide ---------- */
+function renderGuide() {
+  $('#guide-list').replaceChildren(...GUIDE.map(g => h('div', { class: 'card gcard', id: 'g-' + slug(g.name) },
+    h('div', { class: 'elhead' }, h('span', { class: 'letter', 'aria-hidden': 'true' }, g.letter), h('h3', { style: 'margin:0' }, g.name)),
+    h('p', { style: 'margin:.2rem 0 0' }, g.meaning),
+    h('dl', null,
+      h('dt', null, 'Good looks like'), h('dd', null, g.good),
+      h('dt', null, 'Ask'), h('dd', null, g.ask),
+      h('dt', null, 'Red flag'), h('dd', null, g.red_flag),
+      h('dt', null, 'In AI deployments'), h('dd', null, g.ai_lens)))));
+}
+
+/* ---------- research ---------- */
+let SOURCES = {};
+function chips(ids) {
+  return (ids || []).map(id => {
+    const s = SOURCES[id];
+    if (!s) return null;
+    const label = id === 'N' ? 'Your notes' : id;
+    return s.url ? h('a', { class: 'src', href: s.url, target: '_blank', rel: 'noopener noreferrer', title: `${s.title} (${s.date || 'undated'})` }, label)
+                 : h('span', { class: 'src', title: s.title }, label);
+  });
+}
+const basisTag = b => h('span', { class: 'basis ' + b }, b);
+function renderBrief(b) {
+  SOURCES = Object.fromEntries(b.sources.map(s => [s.id, s]));
+  const section = (title, kids) => h('div', { class: 'section' }, h('h2', null, title), h('div', { class: 'card' }, kids));
+  const ev = b.evaluation || { checks: [], passed: 0, total: 0, grade: '' };
+  setKids($('#research-out'),
+    h('div', { class: 'card' },
+      h('h2', null, b.company, h('span', { class: 'stat' }, `${b.industry} · ${b.sourced_share}% of claims sourced · ${b.web_search ? 'live web search used' : 'no live web search'}`)),
+      h('p', { class: 'snap', style: 'margin:.4rem 0 0' }, b.snapshot)),
+    section('How this brief was made', (b.trace || []).map(t => h('div', { class: 'step6' },
+      h('span', { class: 'dot ' + t.status }, String(t.n)),
+      h('div', null, h('b', null, t.title + (t.status === 'skipped' ? ' (skipped)' : '')), h('div', { class: 'why', style: 'margin:0' }, t.detail),
+        t.items.length ? h('ul', null, t.items.map(i => h('li', null, i))) : null)))),
+    section(`How good is it? ${ev.passed} of ${ev.total} checks passed: ${ev.grade}`, ev.checks.map(c => h('div', { class: 'chk' },
+      h('span', { class: 'm ' + (c.passed ? 'ok' : 'no'), 'aria-label': c.passed ? 'passed' : 'failed' }, c.passed ? '✓' : '✗'),
+      h('div', null, h('b', null, c.name), h('div', { class: 'why', style: 'margin:0' }, c.detail))))),
+    section('Where it hurts', b.pains.map(p => h('div', { class: 'item' },
+      h('div', null, basisTag(p.basis), h('b', null, p.pain), chips(p.source_ids)),
+      h('p', { class: 'why' }, p.why_it_hurts), p.element ? h('span', { class: 'src' }, 'Feeds: ' + p.element) : null))),
+    section('Questions to ask', b.questions.map(q => h('div', { class: 'item' },
+      h('div', null, h('b', null, q.question), q.element ? h('span', { class: 'src' }, q.element) : null),
+      h('p', { class: 'why' }, h('b', null, 'Why: '), q.why_ask), h('p', { class: 'why' }, h('b', null, 'Listen for: '), q.listen_for)))),
+    section('Concerns you will hear, and the straight answer', b.concerns.map(c => h('div', { class: 'item' },
+      h('div', null, basisTag(c.basis), h('b', null, c.concern), c.raised_by ? h('span', { class: 'src' }, c.raised_by) : null, chips(c.source_ids)),
+      h('p', { style: 'margin:.3rem 0 0' }, c.plain_answer)))),
+    section('Alternatives and competitors', b.competitors.map(c => h('div', { class: 'item' },
+      h('div', null, basisTag(c.basis), h('b', null, c.name), chips(c.source_ids)),
+      h('p', { class: 'why' }, c.positioning),
+      h('p', { style: 'margin:.3rem 0 0' }, h('b', null, 'Where they win: '), c.strength),
+      h('p', { style: 'margin:.2rem 0 0' }, h('b', null, 'Where they are weaker: '), c.weakness),
+      h('p', { style: 'margin:.2rem 0 0' }, h('b', null, 'Our response: '), c.our_response)))),
+    section('How we answer', h('ol', { class: 'nextlist' }, b.answer_plan.map(a => h('li', null, a)))),
+    b.unknowns.length ? section('Not yet known', h('ul', { class: 'tight' }, b.unknowns.map(u => h('li', null, u)))) : null,
+    section('Sources', h('ul', { class: 'tight' }, b.sources.map(s => h('li', null, h('b', null, s.id + ' '),
+      s.url ? h('a', { href: s.url, target: '_blank', rel: 'noopener noreferrer' }, s.title) : s.title, s.date ? ` (${s.date})` : '')))));
+}
+$('#btn-research').addEventListener('click', async e => {
+  const btn = e.currentTarget, original = btn.textContent, al = $('#ralert');
+  btn.disabled = true; btn.textContent = 'Researching…'; al.replaceChildren();
+  setKids($('#research-out'), h('div', { class: 'card' }, h('b', null, 'Working. This usually takes 30 to 90 seconds.'),
+    h('ol', { class: 'nextlist' }, ['Plan what to find out', 'Load the sourced market facts', 'Search the web for the company', 'Write the brief', 'Check every source', 'Grade the result'].map(x => h('li', null, x))),
+    h('p', { class: 'hint' }, 'The full trace of what was searched and checked appears here when it finishes.')));
+  try {
+    const use = $('#rs-usenotes').checked && notes.value.trim().length >= 20;
+    renderBrief(await api('/api/research', { company: $('#rs-company').value.trim(), industry: $('#rs-industry').value.trim(), notes: use ? notes.value : '' }));
+  } catch (err) { $('#research-out').replaceChildren(); al.append(h('div', { class: 'alert', role: 'alert' }, err.message)); }
+  finally { btn.disabled = false; btn.textContent = original; }
+});
+
+/* ---------- market intel ---------- */
+async function loadMarket() {
+  const f = $('#mk-filter').value;
+  const d = await api('/api/market' + (f ? '?industry=' + encodeURIComponent(f) : ''));
+  $('#mk-asof').textContent = `As of ${d.as_of}. ${d.facts.length} facts.`;
+  $('#mk-list').replaceChildren(...d.facts.map(x => h('div', { class: 'card fact' },
+    h('span', { class: 'src' }, x.id), h('span', { class: 'src' }, x.theme.replace(/_/g, ' ')),
+    h('p', { style: 'margin:.6rem 0 0' }, x.claim),
+    h('div', { class: 'meta' }, h('a', { href: x.url, target: '_blank', rel: 'noopener noreferrer' }, x.source), ` · ${x.date}`),
+    h('div', { class: 'cav' }, 'Caveat: ' + x.caveat))));
+}
+$('#mk-filter').addEventListener('change', () => loadMarket().catch(e => setAlert(e.message)));
+
+/* ---------- deal process ---------- */
+async function loadProcess() {
+  const d = await api('/api/process');
+  $('#pr-list').replaceChildren(...d.stages.map((s, i) => h('div', { class: 'card' },
+    h('h3', null, h('span', { class: 'n' }, String(i + 1)), s.name), h('p', null, s.purpose),
+    h('b', null, 'Do'), h('ul', { class: 'tight' }, s.activities.map(a => h('li', null, a))),
+    h('b', null, 'Gate: needs on the scorecard'), h('ul', { class: 'tight' }, s.gate.map(g => h('li', null, `${g.element}: ${g.need}`))),
+    h('b', null, 'Exit evidence'), h('p', { style: 'margin:.2rem 0 0' }, s.exit))));
+}
+
+/* ---------- start ---------- */
+(async function init() {
+  try { GUIDE = (await api('/api/framework')).elements; renderGuide(); } catch (e) { setAlert(e.message); }
+  loadMarket().catch(() => {}); loadProcess().catch(() => {});
+  const status = await api('/api/status').catch(() => ({ mode: 'unknown' }));
+  const mode = $('#mode');
+  $$('.provider-name').forEach(el => { el.textContent = providerName(status); });
+  if (status.mode === 'live') { mode.textContent = `Live · ${providerName(status)} · ${status.model}` + (status.web_search ? ' · web search' : ''); mode.className = 'mode live'; }
+  else if (status.mode === 'demo') {
+    mode.textContent = 'Demo mode'; mode.className = 'mode demo';
+    $('#banner').append(h('div', { class: 'banner' }, 'Demo mode: no API key found, so results are pre-written for the sample call and not produced by a model. Set ANTHROPIC_API_KEY and restart to analyse your own notes and research any company.'));
+    $('#rbanner').append(h('div', { class: 'banner' }, 'Demo mode: the brief for the sample company is built from the bundled, sourced market pack. No live web search runs. Add ANTHROPIC_API_KEY to research any company.'));
+    try { notes.value = (await api('/api/sample')).notes; } catch (e) { /* ignore */ }
+  } else mode.textContent = 'Status unknown';
+  updateCount();
+  const start = location.hash.slice(1);
+  if (['workspace', 'research', 'market', 'process', 'how', 'guide'].includes(start)) showView(start);
+})();
+</script>
+</body>
+</html>
